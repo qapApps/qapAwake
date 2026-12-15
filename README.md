@@ -1,3 +1,5 @@
+[Скачать qapAwake для Windows](https://github.com/qapApps/qapAwake/releases/download/v0.1.0/qapAwake-Windows.zip) · [Инструкция к версии 0.1.0](https://github.com/qapApps/qapAwake/releases/tag/v0.1.0)
+
 # qapAwake • Windows
 
 Бесплатная утилита для работы с внешними HDD. Тестовая версия для Windows 10/11 с .NET Framework 4.5 или новее.
