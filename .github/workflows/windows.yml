@@ -1,0 +1,43 @@
+name: Windows
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: .\build.cmd
+      - name: Test and package
+        shell: pwsh
+        run: |
+          $p = Start-Process .\qapAwake.exe -ArgumentList '--test' -PassThru -Wait
+          if ($p.ExitCode -ne 0) { throw "Test failed ($($p.ExitCode))" }
+          Compress-Archive -Path qapAwake.exe, README.md -DestinationPath qapAwake-Windows.zip
+          (Get-FileHash qapAwake-Windows.zip).Hash | Set-Content SHA256.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: qapAwake-Windows
+          path: |
+            qapAwake-Windows.zip
+            SHA256.txt
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: qapAwake-Windows
+      - name: Prepare draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: gh release create "$RELEASE_TAG" qapAwake-Windows.zip SHA256.txt --verify-tag --draft --title "qapAwake $RELEASE_TAG" --generate-notes
